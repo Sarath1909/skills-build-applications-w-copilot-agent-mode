@@ -1,17 +1,15 @@
 import { useEffect, useState } from 'react';
-import { getJson } from '../api/client.js';
 
 type Props = {
   title: string;
   description: string;
-  endpoint: string;
-  responseKey: string;
+  loadData: () => Promise<unknown>;
   emptyMessage: string;
 };
 
 type CapabilityItem = Record<string, unknown>;
 
-export function CapabilityCard({ title, description, endpoint, responseKey, emptyMessage }: Props) {
+export function CapabilityCard({ title, description, loadData, emptyMessage }: Props) {
   const [items, setItems] = useState<CapabilityItem[]>([]);
   const [status, setStatus] = useState<'loading' | 'success' | 'error'>('loading');
 
@@ -19,9 +17,8 @@ export function CapabilityCard({ title, description, endpoint, responseKey, empt
     let active = true;
     setStatus('loading');
 
-    getJson<Record<string, unknown>>(endpoint)
-      .then((response) => {
-        const data = response[responseKey];
+    loadData()
+      .then((data) => {
         if (!Array.isArray(data) || !data.every((item) => typeof item === 'object' && item !== null && !Array.isArray(item))) {
           throw new Error('Invalid response data');
         }
@@ -37,7 +34,7 @@ export function CapabilityCard({ title, description, endpoint, responseKey, empt
     return () => {
       active = false;
     };
-  }, [endpoint, responseKey]);
+  }, [loadData]);
 
   return (
     <section className="card h-100">
