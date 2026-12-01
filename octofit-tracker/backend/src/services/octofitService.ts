@@ -1,6 +1,7 @@
 import { Activity, Team, User, Workout } from '../models/index.js';
 import mongoose from 'mongoose';
 
+
 function badRequest(message: string) {
   return Object.assign(new Error(message), { status: 400 });
 }
